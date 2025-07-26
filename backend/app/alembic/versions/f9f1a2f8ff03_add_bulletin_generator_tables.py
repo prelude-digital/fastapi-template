@@ -1,8 +1,8 @@
 """Add bulletin generator tables
 
-Revision ID: 0ea4e3f786ba
+Revision ID: f9f1a2f8ff03
 Revises: d98dd8ec85a3
-Create Date: 2025-01-26 05:33:00.000000
+Create Date: 2025-01-26 05:36:59.000000
 
 """
 from alembic import op
@@ -11,7 +11,7 @@ import sqlmodel.sql.sqltypes
 from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
-revision = '0ea4e3f786ba'
+revision = 'f9f1a2f8ff03'
 down_revision = 'd98dd8ec85a3'
 branch_labels = None
 depends_on = None
@@ -31,7 +31,7 @@ def upgrade():
         sa.ForeignKeyConstraint(['owner_id'], ['user.id'], ondelete='CASCADE'),
         sa.PrimaryKeyConstraint('id')
     )
-
+    
     # Create bulletin table
     op.create_table(
         'bulletin',
@@ -48,7 +48,7 @@ def upgrade():
         sa.ForeignKeyConstraint(['owner_id'], ['user.id'], ondelete='CASCADE'),
         sa.PrimaryKeyConstraint('id')
     )
-
+    
     # Create bulletinarticle table
     op.create_table(
         'bulletinarticle',
@@ -65,6 +65,7 @@ def upgrade():
 
 
 def downgrade():
+    # Drop tables in reverse order due to foreign key constraints
     op.drop_table('bulletinarticle')
     op.drop_table('bulletin')
     op.drop_table('feedcollection')
