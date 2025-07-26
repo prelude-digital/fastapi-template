@@ -1,239 +1,178 @@
-# Full Stack FastAPI Template
+# Flask Bulletin Generator
 
-<a href="https://github.com/fastapi/full-stack-fastapi-template/actions?query=workflow%3ATest" target="_blank"><img src="https://github.com/fastapi/full-stack-fastapi-template/workflows/Test/badge.svg" alt="Test"></a>
-<a href="https://coverage-badge.samuelcolvin.workers.dev/redirect/fastapi/full-stack-fastapi-template" target="_blank"><img src="https://coverage-badge.samuelcolvin.workers.dev/fastapi/full-stack-fastapi-template.svg" alt="Coverage"></a>
+A Flask-based web service that generates PDF bulletins from RSS feeds. The service can accept either OPML files or JSON data containing feed URLs, processes the feeds to extract articles, fetches full article content, and generates a beautifully formatted PDF bulletin.
 
-## Technology Stack and Features
+## Features
 
-- ⚡ [**FastAPI**](https://fastapi.tiangolo.com) for the Python backend API.
-    - 🧰 [SQLModel](https://sqlmodel.tiangolo.com) for the Python SQL database interactions (ORM).
-    - 🔍 [Pydantic](https://docs.pydantic.dev), used by FastAPI, for the data validation and settings management.
-    - 💾 [PostgreSQL](https://www.postgresql.org) as the SQL database.
-- 🚀 [React](https://react.dev) for the frontend.
-    - 💃 Using TypeScript, hooks, Vite, and other parts of a modern frontend stack.
-    - 🎨 [Chakra UI](https://chakra-ui.com) for the frontend components.
-    - 🤖 An automatically generated frontend client.
-    - 🧪 [Playwright](https://playwright.dev) for End-to-End testing.
-    - 🦇 Dark mode support.
-- 🐋 [Docker Compose](https://www.docker.com) for development and production.
-- 🔒 Secure password hashing by default.
-- 🔑 JWT (JSON Web Token) authentication.
-- 📫 Email based password recovery.
-- ✅ Tests with [Pytest](https://pytest.org).
-- 📞 [Traefik](https://traefik.io) as a reverse proxy / load balancer.
-- 🚢 Deployment instructions using Docker Compose, including how to set up a frontend Traefik proxy to handle automatic HTTPS certificates.
-- 🏭 CI (continuous integration) and CD (continuous deployment) based on GitHub Actions.
+- **OPML Support**: Upload OPML files containing organized RSS feed collections
+- **JSON API**: Submit feed lists via JSON for programmatic access
+- **Full Article Content**: Downloads and cleans full article HTML content
+- **Deduplication**: Removes duplicate articles based on URL
+- **Beautiful PDF Output**: Professional-looking PDF with serif fonts and clean formatting
+- **Error Handling**: Robust error handling for network issues and malformed feeds
 
-### Dashboard Login
+## Installation
 
-[![API docs](img/login.png)](https://github.com/fastapi/full-stack-fastapi-template)
-
-### Dashboard - Admin
-
-[![API docs](img/dashboard.png)](https://github.com/fastapi/full-stack-fastapi-template)
-
-### Dashboard - Create User
-
-[![API docs](img/dashboard-create.png)](https://github.com/fastapi/full-stack-fastapi-template)
-
-### Dashboard - Items
-
-[![API docs](img/dashboard-items.png)](https://github.com/fastapi/full-stack-fastapi-template)
-
-### Dashboard - User Settings
-
-[![API docs](img/dashboard-user-settings.png)](https://github.com/fastapi/full-stack-fastapi-template)
-
-### Dashboard - Dark Mode
-
-[![API docs](img/dashboard-dark.png)](https://github.com/fastapi/full-stack-fastapi-template)
-
-### Interactive API Documentation
-
-[![API docs](img/docs.png)](https://github.com/fastapi/full-stack-fastapi-template)
-
-## How To Use It
-
-You can **just fork or clone** this repository and use it as is.
-
-✨ It just works. ✨
-
-### How to Use a Private Repository
-
-If you want to have a private repository, GitHub won't allow you to simply fork it as it doesn't allow changing the visibility of forks.
-
-But you can do the following:
-
-- Create a new GitHub repo, for example `my-full-stack`.
-- Clone this repository manually, set the name with the name of the project you want to use, for example `my-full-stack`:
-
+1. Install Python dependencies:
 ```bash
-git clone git@github.com:fastapi/full-stack-fastapi-template.git my-full-stack
+pip install -r requirements.txt
 ```
 
-- Enter into the new directory:
-
+2. Run the application:
 ```bash
-cd my-full-stack
+python app.py
 ```
 
-- Set the new origin to your new repository, copy it from the GitHub interface, for example:
+The service will start on `http://localhost:5000`
+
+## Usage
+
+### Method 1: Upload OPML File
+
+Upload an OPML file using multipart/form-data:
 
 ```bash
-git remote set-url origin git@github.com:octocat/my-full-stack.git
+curl -X POST \
+  -F "opml=@feeds.opml" \
+  http://localhost:5000/bulletin \
+  --output bulletin.pdf
 ```
 
-- Add this repo as another "remote" to allow you to get updates later:
+### Method 2: JSON API
+
+Send feed data as JSON:
 
 ```bash
-git remote add upstream git@github.com:fastapi/full-stack-fastapi-template.git
+curl -X POST \
+  -H "Content-Type: application/json" \
+  -d '{
+    "feeds": [
+      ["Technology", "https://feeds.feedburner.com/TechCrunch"],
+      ["News", "https://rss.cnn.com/rss/edition.rss"],
+      ["Science", "https://feeds.feedburner.com/oreilly/radar"]
+    ]
+  }' \
+  http://localhost:5000/bulletin \
+  --output bulletin.pdf
 ```
 
-- Push the code to your new repository:
+## API Endpoints
 
-```bash
-git push -u origin master
+### POST /bulletin
+
+Generates a PDF bulletin from RSS feeds.
+
+**Request formats:**
+
+1. **OPML Upload**: 
+   - Content-Type: `multipart/form-data`
+   - Field name: `opml`
+   - File: OPML file containing RSS feeds
+
+2. **JSON Data**:
+   - Content-Type: `application/json`
+   - Body: `{"feeds": [["Section Name", "RSS URL"], ...]}`
+
+**Response:**
+- Success: PDF file with Content-Type: `application/pdf`
+- Error: JSON error message with appropriate HTTP status code
+
+### GET /health
+
+Health check endpoint.
+
+**Response:**
+```json
+{
+  "status": "healthy",
+  "timestamp": "2024-01-15T10:30:00.123456"
+}
 ```
 
-### Update From the Original Template
+## OPML Format Example
 
-After cloning the repository, and after doing changes, you might want to get the latest changes from this original template.
-
-- Make sure you added the original repository as a remote, you can check it with:
-
-```bash
-git remote -v
-
-origin    git@github.com:octocat/my-full-stack.git (fetch)
-origin    git@github.com:octocat/my-full-stack.git (push)
-upstream    git@github.com:fastapi/full-stack-fastapi-template.git (fetch)
-upstream    git@github.com:fastapi/full-stack-fastapi-template.git (push)
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="1.0">
+  <head>
+    <title>My RSS Feeds</title>
+  </head>
+  <body>
+    <outline title="Technology">
+      <outline title="TechCrunch" xmlUrl="https://feeds.feedburner.com/TechCrunch"/>
+      <outline title="Ars Technica" xmlUrl="http://feeds.arstechnica.com/arstechnica/index"/>
+    </outline>
+    <outline title="News">
+      <outline title="BBC News" xmlUrl="http://feeds.bbci.co.uk/news/rss.xml"/>
+      <outline title="Reuters" xmlUrl="https://www.reutersagency.com/feed/?best-topics=tech"/>
+    </outline>
+  </body>
+</opml>
 ```
 
-- Pull the latest changes without merging:
+## PDF Output Features
 
-```bash
-git pull --no-commit upstream master
-```
+The generated PDF includes:
 
-This will download the latest changes from this template without committing them, that way you can check everything is right before committing.
+- **Cover Page**: Title "Custom Bulletin" with current date
+- **Section Organization**: Articles grouped by section with clear headings
+- **Article Details**: Title, publication date, and full cleaned content
+- **Professional Styling**: Serif fonts, proper margins, and clean layout
+- **Image Handling**: Optimized image display with preference for 640px width images
+- **Link Preservation**: All links are maintained and properly formatted
 
-- If there are conflicts, solve them in your editor.
+## Content Processing
 
-- Once you are done, commit the changes:
+The service performs several content processing steps:
 
-```bash
-git merge --continue
-```
+1. **Feed Parsing**: Extracts latest 10 articles from each RSS feed
+2. **Content Fetching**: Downloads full HTML content for each article
+3. **HTML Cleaning**: Removes scripts, styles, and unwanted elements
+4. **Image Optimization**: Processes srcset attributes to select optimal image sizes
+5. **Deduplication**: Removes duplicate articles based on URL
+6. **PDF Generation**: Renders content into a professional PDF layout
 
-### Configure
+## Error Handling
 
-You can then update configs in the `.env` files to customize your configurations.
+The service handles various error conditions gracefully:
 
-Before deploying it, make sure you change at least the values for:
+- Invalid OPML format
+- Unreachable RSS feeds
+- Network timeouts
+- Malformed HTML content
+- PDF generation errors
 
-- `SECRET_KEY`
-- `FIRST_SUPERUSER_PASSWORD`
-- `POSTGRES_PASSWORD`
+Errors are logged and appropriate HTTP status codes are returned.
 
-You can (and should) pass these as environment variables from secrets.
+## Configuration
 
-Read the [deployment.md](./deployment.md) docs for more details.
+Key configuration options in the code:
 
-### Generate Secret Keys
+- **Article Limit**: 10 articles per feed (configurable in `fetch_feed()`)
+- **Request Timeout**: 30 seconds for HTTP requests
+- **PDF Page Size**: A4 with 2cm margins
+- **Font**: Times New Roman/Georgia serif fonts
 
-Some environment variables in the `.env` file have a default value of `changethis`.
+## Dependencies
 
-You have to change them with a secret key, to generate secret keys you can run the following command:
-
-```bash
-python -c "import secrets; print(secrets.token_urlsafe(32))"
-```
-
-Copy the content and use that as password / secret key. And run that again to generate another secure key.
-
-## How To Use It - Alternative With Copier
-
-This repository also supports generating a new project using [Copier](https://copier.readthedocs.io).
-
-It will copy all the files, ask you configuration questions, and update the `.env` files with your answers.
-
-### Install Copier
-
-You can install Copier with:
-
-```bash
-pip install copier
-```
-
-Or better, if you have [`pipx`](https://pipx.pypa.io/), you can run it with:
-
-```bash
-pipx install copier
-```
-
-**Note**: If you have `pipx`, installing copier is optional, you could run it directly.
-
-### Generate a Project With Copier
-
-Decide a name for your new project's directory, you will use it below. For example, `my-awesome-project`.
-
-Go to the directory that will be the parent of your project, and run the command with your project's name:
-
-```bash
-copier copy https://github.com/fastapi/full-stack-fastapi-template my-awesome-project --trust
-```
-
-If you have `pipx` and you didn't install `copier`, you can run it directly:
-
-```bash
-pipx run copier copy https://github.com/fastapi/full-stack-fastapi-template my-awesome-project --trust
-```
-
-**Note** the `--trust` option is necessary to be able to execute a [post-creation script](https://github.com/fastapi/full-stack-fastapi-template/blob/master/.copier/update_dotenv.py) that updates your `.env` files.
-
-### Input Variables
-
-Copier will ask you for some data, you might want to have at hand before generating the project.
-
-But don't worry, you can just update any of that in the `.env` files afterwards.
-
-The input variables, with their default values (some auto generated) are:
-
-- `project_name`: (default: `"FastAPI Project"`) The name of the project, shown to API users (in .env).
-- `stack_name`: (default: `"fastapi-project"`) The name of the stack used for Docker Compose labels and project name (no spaces, no periods) (in .env).
-- `secret_key`: (default: `"changethis"`) The secret key for the project, used for security, stored in .env, you can generate one with the method above.
-- `first_superuser`: (default: `"admin@example.com"`) The email of the first superuser (in .env).
-- `first_superuser_password`: (default: `"changethis"`) The password of the first superuser (in .env).
-- `smtp_host`: (default: "") The SMTP server host to send emails, you can set it later in .env.
-- `smtp_user`: (default: "") The SMTP server user to send emails, you can set it later in .env.
-- `smtp_password`: (default: "") The SMTP server password to send emails, you can set it later in .env.
-- `emails_from_email`: (default: `"info@example.com"`) The email account to send emails from, you can set it later in .env.
-- `postgres_password`: (default: `"changethis"`) The password for the PostgreSQL database, stored in .env, you can generate one with the method above.
-- `sentry_dsn`: (default: "") The DSN for Sentry, if you are using it, you can set it later in .env.
-
-## Backend Development
-
-Backend docs: [backend/README.md](./backend/README.md).
-
-## Frontend Development
-
-Frontend docs: [frontend/README.md](./frontend/README.md).
-
-## Deployment
-
-Deployment docs: [deployment.md](./deployment.md).
+- **Flask**: Web framework
+- **requests**: HTTP client for fetching content
+- **feedparser**: RSS/Atom feed parsing
+- **beautifulsoup4**: HTML parsing and cleaning
+- **WeasyPrint**: HTML to PDF conversion
+- **Jinja2**: Template engine for HTML generation
+- **lxml**: XML/HTML parser (BeautifulSoup backend)
 
 ## Development
 
-General development docs: [development.md](./development.md).
+To run in development mode:
 
-This includes using Docker Compose, custom local domains, `.env` configurations, etc.
+```bash
+python app.py
+```
 
-## Release Notes
-
-Check the file [release-notes.md](./release-notes.md).
+The application runs with debug mode enabled and listens on all interfaces (`0.0.0.0:5000`).
 
 ## License
 
-The Full Stack FastAPI Template is licensed under the terms of the MIT license.
+This project is open source and available under the MIT License.
